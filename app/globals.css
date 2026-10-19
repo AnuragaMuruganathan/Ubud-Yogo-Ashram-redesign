@@ -1,26 +1,252 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Brand tokens (from the live site + logo) ---------- */
+@theme {
+  --color-coral: #e9675f; /* logo / brand coral */
+  --color-coral-soft: #f4a49e;
+  --color-terra: #b6483d; /* deep brand terracotta — text & buttons (AA on white/cream) */
+  --color-terra-deep: #8f3329;
+  --color-cream: #fffaea; /* original section background */
+  --color-sand: #f7efdc;
+  --color-blush: #ffe7e3;
+  --color-ink: #2b2522;
+  --color-muted: #625f5a;
+  --color-line: #eadfc8;
+
+  --font-sans: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
+  --font-devanagari: var(--font-noto-deva), serif;
+
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-soft: 0 1px 2px rgb(43 37 34 / 0.04), 0 8px 24px -8px rgb(43 37 34 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(43 37 34 / 0.05), 0 24px 48px -16px rgb(182 72 61 / 0.28);
+
+  --animate-marquee: marquee 50s linear infinite;
+  --animate-marquee-y: marquee-y 45s linear infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 
+@keyframes marquee-y {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+/* ---------- Base ---------- */
+:root {
+  /* one horizontal gutter for every container, carousel track and header */
+  --gutter: clamp(1rem, 2vw, 1.5rem);
+  /* distance sticky elements keep from the top (fixed header; + SubNav on course pages) */
+  --sticky-top: 7rem;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6.5rem;
+}
+
+html:has(nav[aria-label="On this page"]) {
+  scroll-padding-top: 10.5rem;
+  --sticky-top: 10.5rem;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-coral);
+  color: white;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terra);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* terra rings vanish on the brand's dark/coral surfaces — switch to white there */
+.bg-terra :focus-visible,
+.bg-terra-deep :focus-visible,
+.bg-coral :focus-visible,
+.bg-ink :focus-visible {
+  outline-color: white;
+}
+
+/* WhatsApp button rises above the full-width cookie banner on phones */
+@media (max-width: 639px) {
+  html[data-cookie-open] .fab-lift {
+    bottom: 8.5rem;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- Layout primitives ---------- */
+@utility container-x {
+  width: 100%;
+  max-width: 110rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Full-bleed scroll track whose first item lines up with .container-x content */
+@utility track-x {
+  padding-inline: max(var(--gutter), calc((100% - 110rem) / 2 + var(--gutter)));
+  scroll-padding-inline: max(var(--gutter), calc((100% - 110rem) / 2 + var(--gutter)));
+}
+
+/* Vertical rhythm — roughly 2:1 against the title→content gap so sections read as separate */
+@utility section-y {
+  padding-block: clamp(3.5rem, 6.5vw, 6rem);
+}
+
+@utility h-display {
+  font-weight: 700;
+  font-size: clamp(2.5rem, 6.4vw, 5.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+/* Inner-page h1 */
+@utility h-page {
+  font-weight: 700;
+  font-size: clamp(2.1rem, 4.6vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+@utility h-section {
+  font-weight: 700;
+  font-size: clamp(1.85rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.018em;
+}
+
+/* "YOGA ASHRAM" wordmark treatment — used for labels/buttons, never as eyebrow headings */
+@utility label-caps {
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Organic grain on cream sections */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Reveal initial state — only when JS + motion are allowed (class set pre-paint).
+   Opacity/transform only (never visibility) so links inside stay in the tab order and
+   accessibility tree; anything receiving keyboard focus is shown immediately. */
+html.motion-ok [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+html.motion-ok [data-reveal="scale"] {
+  transform: scale(0.94);
+}
+html.motion-ok [data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+/* Home hero entrance — pure CSS so it plays on first paint (no hydration flash) */
+@keyframes rise-in {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hh-line > span {
+    animation: rise-in 1.1s var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .hh-fade {
+    animation: fade-up 0.9s var(--ease-out-soft) both;
+    animation-delay: calc(300ms + var(--i, 0) * 80ms);
+  }
+  .hh-pop {
+    animation: pop-in 1.2s var(--ease-out-soft) both;
+    animation-delay: calc(250ms + var(--i, 0) * 120ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

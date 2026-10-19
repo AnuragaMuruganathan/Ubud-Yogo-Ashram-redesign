@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ubud Yoga Ashram — UI/UX Audit</title>
+<style>
+:root{
+  --bg:#fffaea; --card:#ffffff; --ink:#2b2522; --muted:#625f5a; --line:#eadfc8; --accent:#b6483d;
+  --crit:#b42318; --crit-bg:#fee4e2; --high:#b54708; --high-bg:#fef0c7; --med:#175cd3; --med-bg:#e0eaff; --low:#475467; --low-bg:#f2f4f7;
+  --ok:#067647; --ok-bg:#dcfae6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1917; --card:#26211e; --ink:#f5efe6; --muted:#b8afa4; --line:#3a332e; --accent:#f08a80;
+    --crit:#fda29b; --crit-bg:#55160c; --high:#fec84b; --high-bg:#4e1d09; --med:#84adff; --med-bg:#102a56; --low:#d0d5dd; --low-bg:#344054;
+    --ok:#75e0a7; --ok-bg:#053321;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:1.45rem;margin:56px 0 6px}
+h3{font-size:1.05rem;margin:28px 0 10px}
+p.lead{color:var(--muted);max-width:70ch;margin:0}
+.meta{color:var(--muted);font-size:.9rem;margin:6px 0 28px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:1.7rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:14px}
+.card ul{margin:8px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.toolbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar input{font:inherit;font-size:.9rem;flex:1 1 220px;min-height:40px;border:1px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--card);color:var(--ink)}
+.count{color:var(--muted);font-size:.85rem;margin-left:auto}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.f .id{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;padding-top:2px}
+.f h4{margin:0;font-size:1rem;line-height:1.4}
+.f .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tag{font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--low-bg);color:var(--low)}
+.sev-Critical{background:var(--crit-bg);color:var(--crit)}
+.sev-High{background:var(--high-bg);color:var(--high)}
+.sev-Medium{background:var(--med-bg);color:var(--med)}
+.sev-Low{background:var(--low-bg);color:var(--low)}
+.st-Fixed{background:var(--ok-bg);color:var(--ok)}
+.st-Partly{background:var(--high-bg);color:var(--high)}
+.st-Needs{background:var(--med-bg);color:var(--med)}
+.st-Open{background:var(--crit-bg);color:var(--crit)}
+.f .note{color:var(--ink);font-size:.92rem;border-left:3px solid var(--line);padding-left:10px;margin-top:6px}
+.src{font-size:.72rem;border:1px solid var(--line);color:var(--muted);background:transparent}
+.f p{margin:4px 0;color:var(--ink)}
+.f .fix{color:var(--muted)}
+.f .fix b{color:var(--ok)}
+.f .body{grid-column:2}
+code{font:.85em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--low-bg);color:var(--ink);padding:1px 5px;border-radius:5px;word-break:break-word}
+.done{background:var(--ok-bg);color:var(--ok);font-weight:600;border-radius:999px;padding:2px 10px;font-size:.78rem}
+.empty{color:var(--muted);padding:24px 0}
+@media (max-width:600px){.f{grid-template-columns:1fr}.f .body{grid-column:1}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ubud Yoga Ashram — UI/UX Audit</h1>
+  <p class="lead">A full review of all 23 pages at desktop (1440px) and mobile (390px), plus a code review against Vercel's Web Interface Guidelines. Every finding names the page or the file where it happens and gives a concrete fix.</p>
+  <p class="meta">Audited 19 Oct 2026 · Next.js 15.5 · Tailwind v4 · 23 routes · findings come from screenshots of every page and from reading the code</p>
+
+  <div class="grid" id="stats"></div>
+
+  <h2>Storage optimisation for Vercel (already applied)</h2>
+  <p class="lead">The images in <code>public/</code> were cut from 110 MB to 19 MB (20 MB after the first pass, then 4 more files that no page used were removed). The production build passes, and a check of all 23 pages loaded all 481 images with no 404s.</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>Change</th><th class="num">Effect</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Deleted unreferenced images</td><td class="num">49 files</td><td>Old course thumbnails, unused icons, <code>blobs_large.svg</code>, <code>profile.webp</code> and others that no page used.</td></tr>
+        <tr><td>Removed byte-identical duplicates</td><td class="num">70 files</td><td>The same photo had been uploaded up to 5 times under different names. All references now point to one copy, with 84 path rewrites across 25 source files.</td></tr>
+        <tr><td>Resized oversized photos</td><td class="num">60 images</td><td>Sources were 5,000–7,360px wide. They are capped at 2,560px, the largest size in <code>next.config.ts</code> <code>deviceSizes</code>, so nothing visible is lost.</td></tr>
+        <tr><td>Re-encoded every raster image</td><td class="num">65 MB → 18.9 MB</td><td>WebP at quality 80 (effort 6). A re-encode was kept only if it came out smaller.</td></tr>
+        <tr><td>Converted PNG to WebP</td><td class="num">14 files</td><td>Blog banners (2–2.5 MB each), certificates (1.3 MB each), the logos and the 3.4 MB payment hero.</td></tr>
+        <tr><td>Proper favicons</td><td class="num">3 KB + 11 KB</td><td>Added <code>app/icon.png</code> and <code>app/apple-icon.png</code>. The old <code>favicon.ico</code> had been deleted, and Safari doesn't show WebP favicons.</td></tr>
+        <tr><td><b>Total <code>public/</code></b></td><td class="num"><b>110 MB → 20 MB</b></td><td>274 files → 155 files, a drop of about 82%.</td></tr>
+      </tbody>
+    </table>
+    <p class="meta" style="margin:14px 0 0">The originals are backed up in <code>D:\AAA\ubud-yoga-ashram-ORIGINAL-public-backup</code>, because <code>public/</code> wasn't committed to git yet.</p>
+  </div>
+
+  <h2>Fix these first</h2>
+  <div class="card">
+    <ul>
+      <li><b>Credibility:</b> the site says "Ubud, Bali", but its reviews, testimonial video, a blog cover, the charity photos and the bank details point to Rishikesh, India. See findings 1–4.</li>
+      <li><b>Hidden content:</b> page headings and cards stay invisible until JavaScript runs. That hurts load speed, SEO and keyboard users. See findings 30–31.</li>
+      <li><b>Alignment:</b> the carousels, the Gurus row, the logo and the hero text each start from a different left edge. See findings 15–18.</li>
+      <li><b>Congestion:</b> the home page is 14 sections and 17,400px long on mobile, and course pages reach 23,600px. Several sections repeat each other. See findings 22–24.</li>
+      <li><b>Low-quality images:</b> pixelated guru portraits, blurry heroes and text-baked blog banners. See findings 5–9.</li>
+    </ul>
+  </div>
+
+  <h2>All findings</h2>
+  <div class="toolbar" role="toolbar" aria-label="Filter findings">
+    <button type="button" data-sev="All" aria-pressed="true">All</button>
+    <button type="button" data-sev="Critical" aria-pressed="false">Critical</button>
+    <button type="button" data-sev="High" aria-pressed="false">High</button>
+    <button type="button" data-sev="Medium" aria-pressed="false">Medium</button>
+    <button type="button" data-sev="Low" aria-pressed="false">Low</button>
+    <input type="search" id="q" placeholder="Search e.g. mobile, needs your input, Header.tsx…" aria-label="Search findings" autocomplete="off" spellcheck="false">
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+const F = [
+// ---------- Content & credibility ----------
+["Critical","Content & Trust","Visual","Home, Teachers, all course pages (Reviews section)",
+ "The handwritten student notes talk about another school. One reads \"my journey at Rishikesh Yoga Ashram\", another \"Today I'm in Rishikesh\". Visitors who zoom in will doubt that the Ubud school is real.",
+ "Replace them with notes from Ubud students, or remove the handwritten fan and show only verified Google reviews."],
+["Critical","Content & Trust","Visual","Home (Rating section)",
+ "The testimonial video thumbnail carries a different school's logo (Rishikesh branding, top left).",
+ "Use a thumbnail and video filmed at the Ubud ashram, or a custom poster frame with the Ubud logo."],
+["High","Content & Trust","Code","/course-payment — content/pages/course-payment.ts:55,65",
+ "The bank details give a Rishikesh branch and address (\"Railway Road, Pin 249201\"), and the contact phone is an Indian +91 number. For an international student paying a Bali school, this looks like a scam signal.",
+ "Explain who the account holder is and why it's an Indian account, or provide an Indonesian/international payment method. Add a local +62 number or explain the +91 WhatsApp."],
+["High","Imagery","Visual","Home, Blog, all pages (Charity section)",
+ "The charity collage (garib.webp) shows Indian village huts and a stock classroom, but the copy says \"children of Balinese villages\". The 4 photos are scattered unevenly inside a white box (rendered object-contain with p-4).",
+ "Use 1–2 real photos of the Bali charity work with object-cover, and align them on a simple 2-up grid."],
+// ---------- Imagery ----------
+["High","Imagery","Visual","Home (Gurus section) — /img/guru1–4.webp",
+ "The guru portraits are 65–78px source files stretched to 280–336px, so they look visibly pixelated and blurry. This is the most obvious quality problem on the home page.",
+ "Get the source artwork at 800px or more. If none exists, use a clean line-art or typographic treatment instead of a blurry raster."],
+["High","Imagery","Visual","Blog index (hero) — /image/blogbg.jpg",
+ "The hero is a 740×252 image of a blurred hand, cropped to 5:4 and stretched about 3×. It reads as an out-of-focus mistake.",
+ "Use a sharp photo at least 1600px wide in a 5:4 ratio (ashram, journaling, a temple)."],
+["High","Imagery","Visual","Home (About section)",
+ "The main About photo (two women walking) is soft-focus and motion-blurred. It's the second large image on the page.",
+ "Swap in a sharp, well-lit shot of the shala or a class in progress."],
+["High","Imagery","Visual","Blog cards + every blog post hero",
+ "The blog covers are Canva banners with the title baked into the image. In 16:10 cards the text is cropped (\"WHAT IS A NYEPI\" is cut off at the left edge), and it repeats the HTML title just below. Each style uses different fonts and brush strokes.",
+ "Use clean photos and let the HTML title do the work. If a branded look is needed, add an HTML/CSS badge overlay."],
+["High","Imagery","Visual","/a-first-timers-guide-to-ubud-bali (hero)",
+ "The cover photo shows a woman on a river beach in Rishikesh (Ganges), not Ubud. Its alt text says \"Rice terraces and temples of Ubud\", which doesn't match.",
+ "Use a real Ubud photo (Tegallalang terraces, Campuhan ridge) and write alt text that describes the actual image."],
+["Medium","Imagery","Visual","Site-wide",
+ "Photos are heavily repeated. The waterfall-meditation photo appears in the home strip, the 200hr card, the Teachers hero and the footer CTA. Other photos were each uploaded 3–5 times for different course slots (70 duplicate files were removed). The Yin card photo also serves as the home FAQ image.",
+ "Give each course its own photo set, and use each image in no more than one prominent spot per page."],
+["Medium","Imagery","Visual","Home (Accreditation), every course page (Certification)",
+ "Three certificates are fanned and overlapped, with a class photo layered on top. Their text can't be read, the edges are clipped (\"CERT…\", \"…TION\"), and the cluster feels busy. The same treatment repeats on 9 pages.",
+ "Show one certificate flat with click-to-zoom, beside a graduation photo. Keep the Yoga Alliance logo strip."],
+["Medium","Imagery","Visual","Teachers page + teacher carousels",
+ "The teacher portraits don't match: six are on a pink mandala backdrop, one (Keshav Dev) is in a Himalayan landscape. Face scale also varies a lot between the large and small cards.",
+ "Re-shoot or re-crop all portraits to one style, with the face at the same height and the same backdrop."],
+["Medium","Imagery","Visual","/best-yoga-teacher-in-bali (hero)",
+ "The \"Our Ashram Family\" hero shows a stock-looking student at a waterfall, not the teachers.",
+ "Use a group photo of the teaching team."],
+["Low","Imagery","Visual","Home short-course cards",
+ "On the Yin card, the white overlay text sits on a bright white wall and is hard to read. The faint YACEP badges in the corners add noise.",
+ "Strengthen the bottom gradient (from-black/70) and drop the corner badges, or make them solid."],
+// ---------- Alignment ----------
+["High","Alignment","Visual + Code","Home & course pages — Carousel.tsx:61, Gurus.tsx:61",
+ "The carousel and Gurus tracks use a hard-coded inset (82rem math) while the container is 110rem. At 1440px the first card starts about 55–80px right of the section title, and about 240px off at 1920px.",
+ "Share one gutter token: put a <code>--gutter</code> CSS variable on <code>.container-x</code> and use it as the track's padding-inline."],
+["High","Alignment","Visual","Home, mobile 390px (Gurus row)",
+ "On mobile, the Gurus images and captions touch the left screen edge with no gutter at all (\"Agastya Muni\" text sits at x=0).",
+ "Apply the same 16px gutter as the other sections (px-4)."],
+["Medium","Alignment","Visual + Code","Header.tsx:124, HomeHero.tsx:49",
+ "The logo and the hero text are pushed in by an extra <code>lg:pl-[clamp(3rem,7vw,8rem)]</code>, so the logo sits about 70px right of every heading below it.",
+ "Remove the extra inset so all content shares one left edge."],
+["Medium","Alignment","Visual","Blog post hero",
+ "The hero image sits inset inside its rounded frame, leaving an uneven cream strip on the left and top edges.",
+ "Make the image fill the frame (inset-0), or give the frame equal padding on all sides."],
+["Medium","Alignment","Visual","Home hero (desktop)",
+ "The bottom-right collage photo covers part of the big logo artwork (\"ASHRA[M]\" is clipped).",
+ "Move the photo so it doesn't sit on the wordmark, or replace the logo artwork with a photo (see the next finding)."],
+// ---------- Design / Congestion ----------
+["High","Congestion","Visual","Home page — app/page.tsx",
+ "There are 14 sections plus a footer CTA band: 12,190px on desktop and 17,430px on mobile. Gurus and Teachers both cover teachers, and Reviews and Rating are both social proof. The Yoga Alliance strip appears 3 times on one page.",
+ "Cut to about 8 sections: merge Reviews with Rating, move Gurus to the About page, and show the Alliance strip once."],
+["High","Congestion","Visual","Course pages on mobile (e.g. Sound Healing 23,610px ≈ 28 screens)",
+ "Each course page stacks the intro, Who Can Join, Timeline, an 18-tab Curriculum, Schedule, Dates, Included, Complimentary, Certification, Travel Guide (9), FAQ (14), Teachers, Reviews, Charity and a CTA. The page ends with 23 accordion rows in a row.",
+ "Merge the Travel Guide into the FAQ (or link to the shared FAQ page), collapse the Schedule on mobile, and drop Charity from course pages."],
+["Medium","Congestion","Visual","Course pages — Syllabus.tsx",
+ "The 18 curriculum pills wrap onto 3 rows above the panel. A giant faded \"01\" numeral overlaps the \"Hatha Yoga\" heading.",
+ "Use a vertical tab list in a left column, or group modules into 4–5 categories. Move the numeral away from the heading."],
+["Medium","Spacing","Visual + Code","Site-wide — globals.css:115 section-y",
+ "The section padding is only 40–60px, almost the same as the gap between a title and its content (28–36px), so sections run together. This is most visible where Rating flows into \"From the Ashram Journal\" (Rating uses pb-2).",
+ "Raise it to about <code>clamp(3.5rem,7vw,7rem)</code> and keep at least a 2:1 ratio to the title gap. Remove the one-off pb-2, !py-6 and py-3 overrides."],
+["Medium","Layout","Visual","Course pages (Travel Guide, FAQ)",
+ "The left column holds only a heading and one button, next to accordions 700–1,000px tall. That leaves a large empty block on the left while the right is crowded.",
+ "Make the left column sticky with a helpful image or contact card, or stack the title above a full-width accordion."],
+["Medium","Layout","Visual","Course pages (Dates & Fees)",
+ "The fee card is taller than the date grid, leaving an empty block under the dates. The \"Available\" badges are tiny (about 10px), green on cream (4.2:1).",
+ "Align the heights, or put the fee card above the dates on desktop. Make the badges 12px or larger and darker (#1f6f3f)."],
+["Low","Layout","Visual","Course pages (Who Can Join)",
+ "Four short bullets sit in an oversized, nearly empty box with tiny icons. This sparse block sits next to very dense ones.",
+ "Use 4 small icon cards, or fold the bullets into the hero facts."],
+["Medium","Design","Visual","Home hero",
+ "The logo appears twice above the fold: in the header and as a giant artwork in the hero. On mobile the hero artwork sits below the fold behind the cookie banner, and the two CTAs stack at different widths.",
+ "Replace the logo artwork with one strong photograph of the ashram. On mobile, make both CTAs full width or put them side by side."],
+["Medium","Layout","Visual","Blog index",
+ "The Charity block sits between the hero and the article list, pushing the articles below the fold. The grid has no heading, and 7 posts in 3 columns leave a single orphan card.",
+ "Show the articles right after the hero under a \"Latest articles\" heading, and remove Charity from this page."],
+["Medium","Congestion","Visual","Home, mobile — AboutSection.tsx:37",
+ "The 2-column checklist on a 390px screen squeezes \"Hatha · Ashtanga · Vinyasa\" onto 3 lines.",
+ "Use 1 column below sm (<code>sm:grid-cols-2</code>)."],
+["Low","Layout","Visual","Home (Reach / map)",
+ "The map iframe renders as a large blank white box until it loads, with no placeholder.",
+ "Add a static map image or address card as a placeholder, and load the iframe on click."],
+["Low","Layout","Visual","Reviews columns",
+ "The scrolling review columns are clipped mid-card at the top and bottom, and reviewer names fade into the mask.",
+ "Make the fade shorter, or snap so whole cards are visible."],
+// ---------- Content bugs ----------
+["High","Content","Visual + Code","/best-yoga-teacher-in-bali — Blocks.tsx:479 + content",
+ "Text is duplicated on screen: \"10+ years of teaching experience years teaching\". The data already contains the phrase, and the template appends \"years teaching\" again.",
+ "Change the data to <code>years: \"10+\"</code>, or stop appending the suffix in Blocks.tsx."],
+["Medium","Content","Code","200hr page — content/pages/200-hour…ts:27,40-44",
+ "The hero facts and dates say 20 days, but the intro offers a \"28-day\" and a \"22-day\" programme.",
+ "Pick one set of numbers and use it everywhere."],
+["Medium","Content","Code","Footer.tsx:137",
+ "\"Terms & Policy\" links to the payment page.",
+ "Create a real terms and privacy page, or rename the link."],
+["Low","Content","Code","content/shared.ts:184-203",
+ "Review dates are hard-coded as relative times (\"3 months ago\") and will go stale. The section claims \"800+ reviews\" but shows 7, and all 4 platforms show 5.0 against a stated 4.9 average.",
+ "Use absolute dates and link to the real review profiles."],
+// ---------- Performance / motion / a11y (code) ----------
+["Critical","Performance","Code","PageHero.tsx:22,64 + globals.css:164",
+ "On all 21 inner pages, the page h1 and hero image start hidden (<code>opacity:0; visibility:hidden</code>) until GSAP runs after hydration. The largest visible element waits for JavaScript, and screen readers skip it.",
+ "Remove <code>data-reveal</code> from above-the-fold hero content, or use a CSS-only entrance animation."],
+["Critical","Accessibility","Code","globals.css:164-168, MotionProvider.tsx:51",
+ "The reveal animation uses <code>visibility:hidden</code>, so every below-the-fold card, button and accordion is unreachable by keyboard until you scroll to it.",
+ "Animate opacity and transform only: replace GSAP's <code>autoAlpha</code> with <code>opacity</code>."],
+["High","Navigation","Code","Header.tsx:122-171",
+ "The desktop nav switches on at 1024px, but the logo, 6 menu items, the phone link and the CTA need about 1,230px. Between 1024 and 1230px the header is cramped or overflows.",
+ "Switch to the desktop nav at xl (1280px), or drop the phone icon and merge \"Payment\" into \"Ashram\"."],
+["High","Accessibility","Code","Footer.tsx:16-31",
+ "White text on the coral CTA band is 3.6:1, and the eyebrow at white/80 is about 3.0:1, below the 4.5:1 minimum.",
+ "Use the terra (#b6483d) background, or ink-coloured text on coral."],
+["High","Accessibility","Code","globals.css:88-92",
+ "The focus ring is terra-coloured, so it is invisible on the terra-deep and coral backgrounds (footer, Alliance band, fee card).",
+ "Use a white outline on dark backgrounds, or a two-tone ring (white plus terra)."],
+["High","Accessibility","Code","Accordion.tsx:39, Charity.tsx:31, Syllabus.tsx:69, CoursesSection.tsx:37",
+ "Coral small text on cream is about 3.5:1. The \"Most popular\" pill is 10.4px.",
+ "Use terra for any text under 24px. Make the pill at least 12px."],
+["High","Accessibility","Code","Enquiry.tsx, Header.tsx mobile menu",
+ "Neither the enquiry modal nor the mobile menu traps focus. The mobile menu also ignores Escape and doesn't return focus to the button when it closes.",
+ "Use a native <code>&lt;dialog&gt;</code> with <code>showModal()</code>, or add a focus trap, <code>inert</code> on the page behind, Escape handling and focus return."],
+["High","Navigation","Code","Header.tsx:48-55",
+ "Dropdowns open on mouseenter and also toggle on click. On an iPad, the tap fires both, so the menu opens and immediately closes.",
+ "Open on hover only for <code>pointerType === \"mouse\"</code>, and make the click handler open rather than toggle."],
+["High","Motion","Code","Whole app — no MotionConfig",
+ "The framer-motion animations (dropdown, menu, modal, accordion, cookie banner) ignore the user's reduced-motion setting.",
+ "Wrap the app in <code>&lt;MotionConfig reducedMotion=\"user\"&gt;</code>."],
+["High","Navigation","Code","MotionProvider.tsx:40",
+ "Every route change scrolls to the top. That breaks <code>/#courses</code> links and loses your scroll position when you press Back.",
+ "Skip the scroll when there is a hash or a popstate (Back/Forward) navigation, or let Next handle scrolling."],
+["High","Accessibility","Code","Gurus.tsx:61",
+ "With reduced motion on at 1024px or wider, the pin is skipped but the track stays overflow-visible inside an overflow-hidden section, so gurus 5–8 can't be reached.",
+ "Use <code>motion-safe:lg:overflow-visible</code>."],
+["High","Motion","Code","HomeHero.tsx:20-29",
+ "The server-rendered h1 paints, then <code>gsap.from()</code> hides it and animates it back in. The heading flashes and the page's load metric resets.",
+ "Set the start state in CSS and animate with <code>gsap.to()</code>."],
+["High","Forms","Code","Enquiry.tsx:43-44",
+ "The form inputs are 15.2px, so iOS Safari zooms the page when a field is focused.",
+ "Use <code>text-base</code> (16px)."],
+["Medium","Motion","Code","Ribbon.tsx:9, Reviews.tsx:76",
+ "The marquees run forever and pause only on mouse hover, with no pause control for keyboard or touch users (WCAG 2.2.2).",
+ "Add a pause button, and pause on <code>:focus-within</code>."],
+["Medium","Layout","Visual + Code","CookieBanner.tsx:52 vs WhatsAppFab.tsx:10",
+ "The cookie banner is large and covers the hero rating, the section headings and, on mobile, the WhatsApp button, on every first visit.",
+ "Make it a slim bottom bar, and lift the WhatsApp button above it while it's shown."],
+["Medium","Layout","Visual","Blog post (desktop)",
+ "The WhatsApp button covers the \"200 Hour TTC\" button in the sticky sidebar card.",
+ "Offset the sidebar, or move the floating button when it overlaps."],
+["Medium","Forms","Code","Enquiry.tsx:65-73,125,135,146-150",
+ "The form has one generic error with no <code>aria-invalid</code> and doesn't focus the first bad field. Required fields aren't marked. The email field lacks <code>spellCheck={false}</code>. The course dropdown silently defaults to \"200 Hour\", so enquiries arrive mislabelled.",
+ "Show an error under each field, mark which fields are optional, and add a first option of \"Not sure yet\"."],
+["Medium","Forms","Code","Enquiry.tsx:83,155",
+ "\"Send enquiry\" actually opens WhatsApp in a new tab, so users without WhatsApp, or with popups blocked, lose what they typed.",
+ "Rename it \"Continue on WhatsApp\" and add an email fallback."],
+["Medium","Forms","Code","Enquiry.tsx:44,93",
+ "The focus ring is 20% opacity (too faint). Pressing the mouse in a field and releasing it over the backdrop closes the modal and wipes the input.",
+ "Use a solid ring-2. Close the modal only when both mousedown and mouseup land on the backdrop."],
+["Medium","Navigation","Code","Blocks.tsx:281,413, globals.css:56",
+ "The sticky fee card and accordion headings slide under the sticky SubNav. A global <code>scroll-padding-top</code> of 9.5rem also leaves big gaps above anchors on pages without a SubNav.",
+ "Use one <code>--sticky-offset</code> variable for the header plus the SubNav."],
+["Medium","Touch","Code","SubNav.tsx:38, Footer.tsx:90,103-140",
+ "Touch targets are too small: SubNav links are 40px, footer links 32–36px, and Terms and Cookie settings about 20px.",
+ "Make them all at least 44px tall (<code>min-h-11</code>)."],
+["Medium","Accessibility","Code","Accordion.tsx:52-67",
+ "Collapsed FAQ answers are removed from the HTML, so Ctrl+F and Google can't see about 49 answers.",
+ "Keep the answers rendered with <code>hidden=\"until-found\"</code>, or use a grid-rows transition."],
+["Medium","Accessibility","Code","CoursesSection.tsx:21-81",
+ "Each whole course card is one link, so screen readers announce about 25 words.",
+ "Make the h3 the link and stretch it over the card with <code>after:absolute after:inset-0</code>."],
+["Medium","Accessibility","Code","Reviews.tsx:53-65",
+ "The handwritten notes all have the same alt text (\"Handwritten student review\" ×3) and can't be read when rotated.",
+ "Transcribe each note as alt text or a caption."],
+["Medium","Accessibility","Code","Rating.tsx:21, Reviews.tsx:8,30",
+ "The <code>aria-label</code> sits on a plain div with no role, the rating \"4.9\" is hard-coded, and the Google SVG is announced 14 times.",
+ "Add <code>role=\"img\"</code>, build the label from the data, and mark the SVG <code>aria-hidden</code>."],
+["Medium","Performance","Code","HomeHero.tsx, PageHero.tsx",
+ "3–4 images per page are marked <code>priority</code>, including small decorative ones, so they compete with the main image.",
+ "Mark only the one main hero image as priority."],
+["Medium","Performance","Code","Blocks.tsx:172",
+ "The card images declare <code>sizes=45vw</code> in a 3–4 column grid, so they download about twice the pixels they need.",
+ "Use 30vw (22vw for 4 columns)."],
+["Medium","Performance","Code","package.json",
+ "Three animation libraries ship together (gsap, framer-motion, lenis), and every page loads 219 kB of JavaScript first. framer-motion only handles simple fades and height changes.",
+ "Replace framer-motion with CSS transitions to save about 35 kB gzipped. Reconsider Lenis, which takes over native scrolling."],
+["Medium","SEO","Code","app/",
+ "The site is missing <code>sitemap.ts</code>, <code>robots.ts</code>, JSON-LD (LocalBusiness, Course, FAQPage, BlogPosting), a home-page canonical tag and Twitter card metadata.",
+ "Add them. They're quick wins for a local-search business."],
+["Medium","SEO","Code","a-first-timers-guide…ts:12",
+ "The meta title (\"Best Time of Year to Visit Bali…\") doesn't match the post.",
+ "Rewrite the meta title and description to match the article."],
+["Low","Typography","Code","Site-wide",
+ "Headings use 6 one-off clamp sizes, and body text uses 8 near-identical sizes (0.92–1.08rem). The radius values are mixed and the <code>--radius-card</code> token is unused.",
+ "Define <code>h-page</code> plus a 3-step body scale, and use <code>--radius-card</code> everywhere."],
+["Low","Typography","Code","Alliance.tsx:23",
+ "The Sanskrit shloka uses Ubuntu, which has no Devanagari letters, so it falls back to a mismatched system font.",
+ "Load Noto Serif Devanagari for this one element."],
+["Low","Accessibility","Code","Footer.tsx:86,100,134, Header.tsx:229, PageHero.tsx:43",
+ "Small text is just under 4.5:1 contrast (white/60 and white/65 on terra-deep, muted/80), and labels are 10.9px.",
+ "Raise opacity to at least 80%, and make labels at least 12px."],
+["Low","Spacing","Code","Footer.tsx:25,54,134",
+ "Footer padding gets smaller on larger screens (py-12 becomes lg:py-9).",
+ "Keep the spacing the same or larger as the screen widens."],
+["Low","Interaction","Code","Blocks.tsx:189, CertFan.tsx:14, Reviews.tsx:58",
+ "Cards that aren't clickable still lift on hover, which suggests they are links.",
+ "Remove the hover lift from non-interactive elements."],
+["Low","SEO","Code","HomeHero.tsx:50-60, PageHero.tsx:30",
+ "The h1 text runs together as \"Ubud YogaAshramBest…\", and <code>&lt;time&gt;</code> has no <code>dateTime</code>.",
+ "Add spaces between the spans, and add ISO dates."],
+["Low","Motion","Code","Carousel.tsx:38, SubNav.tsx:27",
+ "JavaScript <code>behavior:\"smooth\"</code> ignores the reduced-motion setting.",
+ "Check the reduced-motion media query and use \"auto\" when it matches."],
+["Low","Layout","Code","Blocks.tsx:351-355, 573",
+ "The gallery grid leaves a half-empty last row. Bank account rows are 2 columns on a 375px screen, so the IBAN/SWIFT codes break mid-string.",
+ "Add <code>grid-flow-dense</code>, and use <code>grid-cols-1 sm:grid-cols-[9.5rem_1fr]</code>."]
+];
+const order={Critical:0,High:1,Medium:2,Low:3};
+const STATUS={"1":["Fixed"],"2":["Fixed"],"3":["Needs your input","Only you can confirm the bank details and phone number. Explain why the account is Indian, or add an Indonesian/international payment method and a +62 number."],"4":["Needs your input","The charity photos and copy need real Bali photos (or copy that says where the work actually happens)."],"5":["Fixed"],"6":["Fixed"],"7":["Fixed"],"8":["Partly fixed","Covers now show at their real 3:2 ratio, so cards and post heroes no longer crop them. The text baked into the images still needs clean replacement photos."],"9":["Needs your input","The alt text now describes the actual image. The photo itself should be swapped for a real Ubud photo."],"10":["Partly fixed","70 duplicate files removed; the hero, About, FAQ, blog, footer and Teachers images now each use a different photo. The course pages still reuse a small pool of photos."],"11":["Fixed"],"12":["Needs your input","Fixing this needs a matching portrait of Guru Keshav Dev Ji (same mandala backdrop and framing)."],"13":["Fixed"],"14":["Fixed"],"15":["Fixed"],"16":["Fixed"],"17":["Fixed"],"18":["Fixed"],"19":["Fixed"],"20":["Fixed"],"21":["Partly fixed","Charity removed from course pages, blog posts, FAQ, Teachers and Food pages; Reviews and Rating merged. The Travel Guide and FAQ accordions are kept because their content is needed."],"22":["Fixed"],"23":["Fixed"],"24":["Partly fixed","The left column now sticks below the sub-nav, so the title stays in view while the accordion scrolls. The two-column layout is unchanged."],"25":["Fixed"],"26":["Open"],"27":["Fixed"],"28":["Fixed"],"29":["Fixed"],"30":["Fixed"],"31":["Fixed"],"32":["Fixed"],"33":["Needs your input","Confirm the real course length (20, 22 or 28 days) so it can be made consistent."],"34":["Fixed"],"35":["Partly fixed","The stale \"3 months ago\" dates are replaced with \"Google review\". The 5.0 platform scores and the 800+ total need checking against your real profiles."],"36":["Fixed"],"37":["Fixed"],"38":["Fixed"],"39":["Fixed"],"40":["Fixed"],"41":["Fixed"],"42":["Fixed"],"43":["Fixed"],"44":["Fixed"],"45":["Fixed"],"46":["Fixed"],"47":["Fixed"],"48":["Fixed"],"49":["Fixed"],"50":["Fixed"],"51":["Open"],"52":["Fixed"],"53":["Fixed"],"54":["Fixed"],"55":["Fixed"],"56":["Fixed"],"57":["Fixed"],"58":["Fixed"],"59":["Fixed"],"60":["Fixed"],"61":["Fixed"],"62":["Fixed"],"63":["Partly fixed","framer-motion is now removed from the Accordion and follows reduced motion everywhere (MotionConfig). It's still used for the menu, modal and cookie banner."],"64":["Fixed"],"65":["Fixed"],"66":["Partly fixed","Added an h-page heading token, used on every inner page and the 404. The body-text sizes have not yet been merged into one scale."],"67":["Fixed"],"68":["Fixed"],"69":["Fixed"],"70":["Fixed"],"71":["Fixed"],"72":["Fixed"],"73":["Fixed"]};
+const items=F.map((f,i)=>({sev:f[0],cat:f[1],src:f[2],where:f[3],issue:f[4],fix:f[5],n:i+1,status:(STATUS[i+1]||["Open"])[0],note:(STATUS[i+1]||[])[1]}));
+const stats=document.getElementById('stats');
+const c=s=>items.filter(i=>i.sev===s).length;
+const st=s=>items.filter(i=>i.status===s).length;
+stats.innerHTML=[["110 → 19 MB","public/ size"],[items.length,"Findings"],[st("Fixed"),"Fixed"],[st("Partly fixed"),"Partly fixed"],[st("Needs your input"),"Needs your input"],[st("Open"),"Still open"]]
+  .map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+let sev="All";
+const list=document.getElementById('list'), q=document.getElementById('q'), count=document.getElementById('count');
+function render(){
+  const term=q.value.trim().toLowerCase();
+  const rows=items.filter(i=>(sev==="All"||i.sev===sev)&&(!term||[i.cat,i.where,i.issue,i.fix,i.src,i.status,i.note||""].join(' ').toLowerCase().includes(term)))
+    .sort((a,b)=>order[a.sev]-order[b.sev]||a.n-b.n);
+  count.textContent=`${rows.length} of ${items.length}`;
+  list.innerHTML=rows.length?rows.map(i=>`<article class="f"><div class="id">#${i.n}</div><div class="body">
+    <h4>${i.where}</h4>
+    <div class="tags"><span class="tag sev-${i.sev}">${i.sev}</span><span class="tag">${i.cat}</span><span class="tag src">${i.src}</span><span class="tag st-${i.status.split(" ")[0]}">${i.status}</span></div>
+    <p>${i.issue}</p><p class="fix"><b>Fix:</b> ${i.fix}</p>${i.note?`<p class="note"><b>Status:</b> ${i.note}</p>`:""}</div></article>`).join(''):'<p class="empty">No findings match this filter.</p>';
+}
+document.querySelectorAll('.toolbar button').forEach(b=>b.addEventListener('click',()=>{
+  sev=b.dataset.sev; document.querySelectorAll('.toolbar button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+q.addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
